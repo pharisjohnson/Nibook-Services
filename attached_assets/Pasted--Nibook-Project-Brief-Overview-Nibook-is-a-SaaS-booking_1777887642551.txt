@@ -1,0 +1,37 @@
+# Nibook Project Brief
+
+## Overview
+Nibook is a SaaS booking platform built for service professionals (hair stylists, coaches, nutritionists, consultants, and similar businesses), targeting the East African market (Kenya, Uganda, Tanzania). It enables business owners to create a branded public booking page, manage appointments, accept payments, and collaborate with a team.
+
+## Architecture & Tech Stack
+* **Frontend/Backend:** Next.js 14 App Router (React 18, TypeScript), unified without an external backend.
+* **UI:** shadcn/ui (Radix primitives), Tailwind CSS, Lucide icons.
+* **Auth & Database:** Insforge (handling Insforge Auth identity, PostgreSQL database, and S3-compatible storage).
+* **Payments:** Jenga API (M-Pesa, bank transfer) via Next.js API Routes.
+* **State Management:** React Query for server state, local state for forms.
+
+## Multi-Tenant Design
+The app uses a multi-workspace architecture. Each business is a workspace with its own slug, team, services, bookings, settings, and billing:
+* **Profiles:** One per Insforge user identity.
+* **Workspaces:** One per business (tenant boundary).
+* **Workspace Members:** Many-to-many relationship mapping roles: `owner`, `admin`, `manager`, `staff`.
+* **Scoped Data:** Everything else (services, bookings, availability, settings, subscriptions) is scoped to a workspace.
+
+## User Journeys
+* **1. Landing Page:** Showcases features, social proof, testimonials, and Free vs Pro pricing.
+* **2. Authentication:** Managed by Insforge Auth module.
+* **3. Onboarding:** A 4-step wizard for business profile, first service, availability, and review/launch.
+* **4. Dashboard:** Contains a dynamic greeting, upcoming bookings, quick stats, active services preview, and quick-access cards.
+* **5. Services:** CRUD operations for services with images compressed client-side.
+* **6. Bookings:** Filterable, searchable, and printable booking logs.
+* **7. Availability:** Weekly schedule editor with a 7-day grid and booking rules.
+* **8. Settings:** Comprehensive configuration page.
+* **9. Team Management:** Pro feature managing members and invitations.
+* **10. Billing:** Displays the free plan vs the Pro plan with usage meter and Jenga Checkout.
+
+## Public Booking Flow
+Allows clients (end users) to select a service, pick a date and time with conflict prevention, input their details and payment method, and confirm.
+
+## Data Flow
+* **Workspace Dashboard:** Accessible through API routes using Insforge Auth validation.
+* **Public Pages:** Unauthenticated API routes fetch directly from the Insforge PostgreSQL database (active services, schedule, workspace settings, etc.).

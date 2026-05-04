@@ -3,20 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Nibook SaaS Booking Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: workspace
+    description: Workspace / business profile
+  - name: services
+    description: Service offerings
+  - name: bookings
+    description: Appointment bookings
+  - name: availability
+    description: Working hours and blocked dates
+  - name: team
+    description: Team members
+  - name: dashboard
+    description: Dashboard aggregates
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,420 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ──────────────────────────────────────────────
+  # Workspace
+  # ──────────────────────────────────────────────
+  /workspace:
+    get:
+      operationId: getWorkspace
+      tags: [workspace]
+      summary: Get workspace profile
+      responses:
+        "200":
+          description: Workspace profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+    patch:
+      operationId: updateWorkspace
+      tags: [workspace]
+      summary: Update workspace profile / settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkspaceBody"
+      responses:
+        "200":
+          description: Updated workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+
+  # ──────────────────────────────────────────────
+  # Services
+  # ──────────────────────────────────────────────
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List all services
+      responses:
+        "200":
+          description: Array of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+    post:
+      operationId: createService
+      tags: [services]
+      summary: Create a new service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceBody"
+      responses:
+        "201":
+          description: Created service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+
+  /services/{id}:
+    get:
+      operationId: getService
+      tags: [services]
+      summary: Get a service by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+    patch:
+      operationId: updateService
+      tags: [services]
+      summary: Update a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateServiceBody"
+      responses:
+        "200":
+          description: Updated service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+    delete:
+      operationId: deleteService
+      tags: [services]
+      summary: Delete a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ──────────────────────────────────────────────
+  # Bookings
+  # ──────────────────────────────────────────────
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List all bookings (filterable)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [confirmed, pending, completed, cancelled]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Array of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a new booking (manual)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingBody"
+      responses:
+        "201":
+          description: Created booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get a booking by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    patch:
+      operationId: updateBooking
+      tags: [bookings]
+      summary: Update booking status or details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookingBody"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    delete:
+      operationId: deleteBooking
+      tags: [bookings]
+      summary: Delete a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ──────────────────────────────────────────────
+  # Availability
+  # ──────────────────────────────────────────────
+  /availability:
+    get:
+      operationId: getAvailability
+      tags: [availability]
+      summary: Get working hours and booking rules
+      responses:
+        "200":
+          description: Availability settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+    patch:
+      operationId: updateAvailability
+      tags: [availability]
+      summary: Update working hours and booking rules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAvailabilityBody"
+      responses:
+        "200":
+          description: Updated availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+
+  /availability/blocked-dates:
+    get:
+      operationId: listBlockedDates
+      tags: [availability]
+      summary: List blocked / blackout dates
+      responses:
+        "200":
+          description: Array of blocked dates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BlockedDate"
+    post:
+      operationId: createBlockedDate
+      tags: [availability]
+      summary: Add a blocked date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBlockedDateBody"
+      responses:
+        "201":
+          description: Created blocked date
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockedDate"
+
+  /availability/blocked-dates/{id}:
+    delete:
+      operationId: deleteBlockedDate
+      tags: [availability]
+      summary: Remove a blocked date
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ──────────────────────────────────────────────
+  # Team
+  # ──────────────────────────────────────────────
+  /team:
+    get:
+      operationId: listTeamMembers
+      tags: [team]
+      summary: List team members
+      responses:
+        "200":
+          description: Array of team members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMember"
+    post:
+      operationId: inviteTeamMember
+      tags: [team]
+      summary: Invite a team member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteTeamMemberBody"
+      responses:
+        "201":
+          description: Invited team member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+
+  /team/{id}:
+    patch:
+      operationId: updateTeamMember
+      tags: [team]
+      summary: Update team member role
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTeamMemberBody"
+      responses:
+        "200":
+          description: Updated team member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+    delete:
+      operationId: removeTeamMember
+      tags: [team]
+      summary: Remove a team member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  # ──────────────────────────────────────────────
+  # Dashboard (wow / aggregated endpoints)
+  # ──────────────────────────────────────────────
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Revenue, booking count, completion rate, top service
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/upcoming-bookings:
+    get:
+      operationId: getUpcomingBookings
+      tags: [dashboard]
+      summary: Next N upcoming bookings
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: Array of upcoming bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +457,344 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ── Workspace ──
+    Workspace:
+      type: object
+      properties:
+        id:
+          type: integer
+        businessName:
+          type: string
+        slug:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        theme:
+          type: string
+          enum: [classic, midnight, ocean, forest, rose, amber]
+        paymentMethods:
+          type: array
+          items:
+            type: string
+        whatsappNumber:
+          type: string
+        cancellationPolicy:
+          type: string
+        showPolicyOnBooking:
+          type: boolean
+        plan:
+          type: string
+          enum: [free, pro]
+        ownerName:
+          type: string
+        ownerEmail:
+          type: string
+        ownerAvatar:
+          type: string
+      required: [id, businessName, slug, phone, email, theme, plan, ownerName, ownerEmail]
+
+    UpdateWorkspaceBody:
+      type: object
+      properties:
+        businessName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        theme:
+          type: string
+          enum: [classic, midnight, ocean, forest, rose, amber]
+        paymentMethods:
+          type: array
+          items:
+            type: string
+        whatsappNumber:
+          type: string
+        cancellationPolicy:
+          type: string
+        showPolicyOnBooking:
+          type: boolean
+
+    # ── Service ──
+    Service:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+        durationMinutes:
+          type: integer
+        status:
+          type: string
+          enum: [active, draft]
+        showOnBookingPage:
+          type: boolean
+        imageUrl:
+          type: string
+        category:
+          type: string
+      required: [id, name, price, durationMinutes, status, showOnBookingPage]
+
+    CreateServiceBody:
+      type: object
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+        durationMinutes:
+          type: integer
+        status:
+          type: string
+          enum: [active, draft]
+        showOnBookingPage:
+          type: boolean
+        imageUrl:
+          type: string
+        category:
+          type: string
+      required: [name, price, durationMinutes]
+
+    UpdateServiceBody:
+      type: object
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+        durationMinutes:
+          type: integer
+        status:
+          type: string
+          enum: [active, draft]
+        showOnBookingPage:
+          type: boolean
+        imageUrl:
+          type: string
+        category:
+          type: string
+
+    # ── Booking ──
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookingRef:
+          type: string
+        clientName:
+          type: string
+        clientPhone:
+          type: string
+        serviceId:
+          type: integer
+        serviceName:
+          type: string
+        servicePrice:
+          type: number
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [mpesa, bank_transfer, in_person]
+        status:
+          type: string
+          enum: [confirmed, pending, completed, cancelled]
+        notes:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, bookingRef, clientName, serviceId, serviceName, servicePrice, date, time, status]
+
+    CreateBookingBody:
+      type: object
+      properties:
+        clientName:
+          type: string
+        clientPhone:
+          type: string
+        serviceId:
+          type: integer
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [mpesa, bank_transfer, in_person]
+        notes:
+          type: string
+      required: [clientName, serviceId, date, time]
+
+    UpdateBookingBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [confirmed, pending, completed, cancelled]
+        notes:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+
+    # ── Availability ──
+    DaySchedule:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        startTime:
+          type: string
+        endTime:
+          type: string
+      required: [enabled, startTime, endTime]
+
+    Availability:
+      type: object
+      properties:
+        monday:
+          $ref: "#/components/schemas/DaySchedule"
+        tuesday:
+          $ref: "#/components/schemas/DaySchedule"
+        wednesday:
+          $ref: "#/components/schemas/DaySchedule"
+        thursday:
+          $ref: "#/components/schemas/DaySchedule"
+        friday:
+          $ref: "#/components/schemas/DaySchedule"
+        saturday:
+          $ref: "#/components/schemas/DaySchedule"
+        sunday:
+          $ref: "#/components/schemas/DaySchedule"
+        bufferMinutes:
+          type: integer
+        minNoticeHours:
+          type: integer
+        maxAdvanceDays:
+          type: integer
+        cancellationWindowHours:
+          type: integer
+      required: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+
+    UpdateAvailabilityBody:
+      type: object
+      properties:
+        monday:
+          $ref: "#/components/schemas/DaySchedule"
+        tuesday:
+          $ref: "#/components/schemas/DaySchedule"
+        wednesday:
+          $ref: "#/components/schemas/DaySchedule"
+        thursday:
+          $ref: "#/components/schemas/DaySchedule"
+        friday:
+          $ref: "#/components/schemas/DaySchedule"
+        saturday:
+          $ref: "#/components/schemas/DaySchedule"
+        sunday:
+          $ref: "#/components/schemas/DaySchedule"
+        bufferMinutes:
+          type: integer
+        minNoticeHours:
+          type: integer
+        maxAdvanceDays:
+          type: integer
+        cancellationWindowHours:
+          type: integer
+
+    BlockedDate:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        reason:
+          type: string
+      required: [id, date]
+
+    CreateBlockedDateBody:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        reason:
+          type: string
+      required: [date]
+
+    # ── Team ──
+    TeamMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, manager, staff]
+        avatarUrl:
+          type: string
+        status:
+          type: string
+          enum: [active, invited]
+      required: [id, name, email, role, status]
+
+    InviteTeamMemberBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, manager, staff]
+      required: [name, email, role]
+
+    UpdateTeamMemberBody:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [admin, manager, staff]
+
+    # ── Dashboard ──
+    DashboardStats:
+      type: object
+      properties:
+        totalRevenue:
+          type: number
+        revenueChangePercent:
+          type: number
+        bookingsThisMonth:
+          type: integer
+        bookingsChangeCount:
+          type: integer
+        completionRate:
+          type: number
+        topServiceName:
+          type: string
+        topServiceBookings:
+          type: integer
+      required: [totalRevenue, revenueChangePercent, bookingsThisMonth, bookingsChangeCount, completionRate, topServiceName, topServiceBookings]
